@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 import { ColumnClient } from './ColumnClient'
 import { getColumnBySlug, isColumnPreviewParam } from '@/lib/column'
 
-export const dynamic = 'force-dynamic'
+// searchParams / draftMode を読むので描画は毎回行うが、公開記事のデータは getColumnBySlug でキャッシュする
 
 export async function generateMetadata(props: {
   params: Promise<{ slug: string }>

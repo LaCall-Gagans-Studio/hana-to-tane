@@ -2,7 +2,8 @@ import React from 'react'
 import { ContactForm } from '@/components/ContactForm'
 import { Heart, Users, Mail, CheckCircle, Briefcase, Star } from 'lucide-react'
 
-export const revalidate = 300
+// CMS の保存時に作り直す（src/hooks/revalidateFrontend.ts）。日付で変わる表示のため 1 日ごとにも作り直す
+export const revalidate = 86400
 
 export default function ContactPage() {
   return (
