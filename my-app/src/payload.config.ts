@@ -25,6 +25,7 @@ import { Banner } from './collections/Banner'
 import { SiteContent } from './collections/SiteContent'
 
 import { Gallery } from './collections/Gallery'
+import { withFrontendRevalidate, withGlobalFrontendRevalidate } from './hooks/revalidateFrontend'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -41,8 +42,15 @@ export default buildConfig({
     supportedLanguages: { ja }, // 日本語をサポート
     fallbackLanguage: 'ja', // デフォルトを日本語に設定
   },
-  collections: [Media, Column, Member, Sponsor, Event, Gallery, Users, Plants, News, Reservations],
-  globals: [About, Freeschool, Banner, SiteContent],
+  // 公開ページに出るものだけ、保存・削除時にページを作り直す（Users / Plants / Reservations は対象外）
+  collections: [
+    ...[Media, Column, Member, Sponsor, Event, Gallery].map(withFrontendRevalidate),
+    Users,
+    Plants,
+    withFrontendRevalidate(News),
+    Reservations,
+  ],
+  globals: [About, Freeschool, Banner, SiteContent].map(withGlobalFrontendRevalidate),
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

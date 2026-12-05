@@ -19,7 +19,8 @@ import { ProgressResults } from './sections/progress'
 
 import type { Metadata } from 'next'
 
-export const revalidate = 300
+// CMS の保存時に作り直す（src/hooks/revalidateFrontend.ts）。日付で変わる表示のため 1 日ごとにも作り直す
+export const revalidate = 86400
 
 export async function generateMetadata(): Promise<Metadata> {
   const payload = await getPayload({ config: configPromise })

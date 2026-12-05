@@ -8,7 +8,8 @@ import { About } from './sections/about'
 import { Support } from './sections/support'
 import { Column } from './sections/column'
 
-export const revalidate = 300
+// CMS の保存時に作り直す（src/hooks/revalidateFrontend.ts）。日付で変わる表示のため 1 日ごとにも作り直す
+export const revalidate = 86400
 
 export default async function Page() {
   const payload = await getPayload({ config: configPromise })
