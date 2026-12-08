@@ -4,6 +4,13 @@ import configPromise from '@payload-config'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Calendar } from '../sections/calendar'
+import { getEventsInMonths } from '@/lib/events'
+import {
+  INITIAL_MONTHS_AFTER,
+  INITIAL_MONTHS_BEFORE,
+  addMonths,
+  currentMonthKeyJst,
+} from '@/lib/event-range'
 
 import type { Metadata } from 'next'
 
@@ -20,13 +27,11 @@ export function generateMetadata(): Metadata {
 export default async function EventPage() {
   const payload = await getPayload({ config: configPromise })
 
-  // Fetch all events for the calendar (client component handles filtering)
-  const events = await payload.find({
-    collection: 'events',
-    // 件数で切ると新しいイベントが欠けるため全件取得する
-    limit: 0,
-    pagination: false,
-  })
+  // 今月の前後だけ先に取り、範囲の外の月はカレンダーが移動時に取りに行く
+  const thisMonth = currentMonthKeyJst()
+  const loadedFrom = addMonths(thisMonth, -INITIAL_MONTHS_BEFORE)
+  const loadedTo = addMonths(thisMonth, INITIAL_MONTHS_AFTER)
+  const events = await getEventsInMonths(loadedFrom, loadedTo)
 
   // Fetch 'event' category columns
   const reportColumns = await payload.find({
@@ -52,7 +57,7 @@ export default async function EventPage() {
       {/* Use the Calendar component */}
       {/* Note: The Calendar component already has section structure (border-y-4 etc). 
            We might want to ensure it connects well visually. */}
-      <Calendar events={events.docs} />
+      <Calendar events={events} loadedFrom={loadedFrom} loadedTo={loadedTo} />
 
       {/* Event Reports Section */}
       <section id="event-reports" className="py-24 bg-surface relative">

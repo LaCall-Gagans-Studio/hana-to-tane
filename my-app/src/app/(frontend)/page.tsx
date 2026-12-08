@@ -7,6 +7,13 @@ import { Calendar } from './sections/calendar'
 import { About } from './sections/about'
 import { Support } from './sections/support'
 import { Column } from './sections/column'
+import { getEventsInMonths } from '@/lib/events'
+import {
+  INITIAL_MONTHS_AFTER,
+  INITIAL_MONTHS_BEFORE,
+  addMonths,
+  currentMonthKeyJst,
+} from '@/lib/event-range'
 
 // CMS の保存時に作り直す（src/hooks/revalidateFrontend.ts）。日付で変わる表示のため 1 日ごとにも作り直す
 export const revalidate = 86400
@@ -39,20 +46,20 @@ export default async function Page() {
     limit: 100,
   })
 
-  const events = await payload.find({
-    collection: 'events',
-    // カレンダーは全期間のイベントが要るので件数で切らない（limit: 100 だと新しい予定が欠ける）
-    limit: 0,
-    pagination: false,
-    sort: 'date',
-  })
+  // 今月の前後だけ先に取り、範囲の外の月はカレンダーが移動時に取りに行く
+  const thisMonth = currentMonthKeyJst()
+  const loadedFrom = addMonths(thisMonth, -INITIAL_MONTHS_BEFORE)
+  const loadedTo = addMonths(thisMonth, INITIAL_MONTHS_AFTER)
+  const events = await getEventsInMonths(loadedFrom, loadedTo)
 
   return (
     <div className="font-zenMaruGothic">
       <Hero siteContent={siteContent} />
       <News />
       <Calendar
-        events={events.docs}
+        events={events}
+        loadedFrom={loadedFrom}
+        loadedTo={loadedTo}
         freeschoolActivityDays={freeschoolData.schedule?.activityDays}
         freeschoolSpecialClosures={freeschoolData.schedule?.specialClosures}
       />
