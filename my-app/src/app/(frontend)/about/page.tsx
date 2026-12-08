@@ -8,6 +8,7 @@ import { PlayPark } from './sections/playpark'
 import { Events } from './sections/events'
 import { Overview } from './sections/overview'
 import { AboutStaff } from '../sections/staff'
+import { findAllMembers } from '@/lib/people'
 
 // CMS の保存時に作り直す（src/hooks/revalidateFrontend.ts）。日付で変わる表示のため 1 日ごとにも作り直す
 export const revalidate = 86400
@@ -24,15 +25,11 @@ export default async function AboutPage() {
     slug: 'freeschool',
   })
 
-  const members = await payload.find({
-    collection: 'members',
-    limit: 100,
-    sort: 'createdAt',
-  })
+  const members = await findAllMembers()
 
   return (
     <>
-      <Intro message={aboutData.intro_message} representatives={members.docs} />
+      <Intro message={aboutData.intro_message} representatives={members} />
       <Concept data={aboutData.concept} />
       {/* Pass the summary data from Freeschool global */}
       <FreeSchoolSummary data={freeschoolData.summary} />
@@ -40,7 +37,7 @@ export default async function AboutPage() {
         <PlayPark />
         <Events />
       </div>
-      <AboutStaff members={members.docs} />
+      <AboutStaff members={members} />
       <Overview data={aboutData.overview} />
     </>
   )
