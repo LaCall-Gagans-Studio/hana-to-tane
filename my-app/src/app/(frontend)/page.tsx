@@ -41,7 +41,9 @@ export default async function Page() {
 
   const events = await payload.find({
     collection: 'events',
-    limit: 100,
+    // カレンダーは全期間のイベントが要るので件数で切らない（limit: 100 だと新しい予定が欠ける）
+    limit: 0,
+    pagination: false,
     sort: 'date',
   })
 

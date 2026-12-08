@@ -23,7 +23,9 @@ export default async function EventPage() {
   // Fetch all events for the calendar (client component handles filtering)
   const events = await payload.find({
     collection: 'events',
-    limit: 100, // Reasonable limit
+    // 件数で切ると新しいイベントが欠けるため全件取得する
+    limit: 0,
+    pagination: false,
   })
 
   // Fetch 'event' category columns
