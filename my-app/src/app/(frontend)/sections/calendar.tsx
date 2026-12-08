@@ -1,8 +1,9 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Event } from '@/payload-types'
 import Link from 'next/link'
+import { monthKeysBetween, toMonthKey } from '@/lib/event-range'
 
 type ActivityDay = 'sun' | 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat'
 
@@ -14,6 +15,9 @@ type SpecialClosure = {
 
 type CalendarProps = {
   events: Event[]
+  // events に含まれている月の範囲（"YYYY-MM"、両端を含む）。この外の月は移動時に取得する
+  loadedFrom: string
+  loadedTo: string
   freeschoolActivityDays?: ActivityDay[] | null
   freeschoolSpecialClosures?: SpecialClosure[] | null
 }
@@ -22,7 +26,9 @@ const DAYS = ['日', '月', '火', '水', '木', '金', '土']
 const DAY_VALUES: ActivityDay[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
 
 export const Calendar = ({
-  events,
+  events: initialEvents,
+  loadedFrom,
+  loadedTo,
   freeschoolActivityDays,
   freeschoolSpecialClosures,
 }: CalendarProps) => {
@@ -42,6 +48,48 @@ export const Calendar = ({
     })
   }
   const [currentDate, setCurrentDate] = useState(new Date())
+  const [events, setEvents] = useState<Event[]>(initialEvents)
+  const [loadedMonths, setLoadedMonths] = useState<Set<string>>(
+    () => new Set(monthKeysBetween(loadedFrom, loadedTo)),
+  )
+  const [loadError, setLoadError] = useState(false)
+  const requestedRef = useRef<Set<string>>(new Set())
+
+  // サーバーから新しいデータが渡されたら（CMS 保存後の再生成など）作り直す
+  useEffect(() => {
+    setEvents(initialEvents)
+    setLoadedMonths(new Set(monthKeysBetween(loadedFrom, loadedTo)))
+    requestedRef.current = new Set()
+  }, [initialEvents, loadedFrom, loadedTo])
+
+  const currentMonthKey = toMonthKey(currentDate.getFullYear(), currentDate.getMonth())
+
+  const loadMonth = useCallback(async (monthKey: string) => {
+    requestedRef.current.add(monthKey)
+    setLoadError(false)
+    try {
+      const res = await fetch(`/api/calendar-events?month=${monthKey}`)
+      if (!res.ok) throw new Error(`status ${res.status}`)
+      const data: { docs: Event[] } = await res.json()
+      setEvents((prev) => {
+        const byId = new Map<number | string, Event>(prev.map((e) => [e.id, e]))
+        for (const doc of data.docs) byId.set(doc.id, doc)
+        return Array.from(byId.values())
+      })
+      setLoadedMonths((prev) => new Set(prev).add(monthKey))
+    } catch {
+      requestedRef.current.delete(monthKey)
+      setLoadError(true)
+    }
+  }, [])
+
+  // 取得済みの範囲の外へ移動したら、その月だけ取りに行く
+  useEffect(() => {
+    if (loadedMonths.has(currentMonthKey) || requestedRef.current.has(currentMonthKey)) return
+    void loadMonth(currentMonthKey)
+  }, [currentMonthKey, loadedMonths, loadMonth])
+
+  const isMonthLoading = !loadedMonths.has(currentMonthKey) && !loadError
   const [selectedDate, setSelectedDate] = useState<Date | null>(null)
   const [selectedEvents, setSelectedEvents] = useState<any[]>([])
 
@@ -178,6 +226,24 @@ export const Calendar = ({
                 &gt;
               </button>
             </div>
+
+            {isMonthLoading && (
+              <p className="text-sm font-bold text-gray-500 mb-4" role="status">
+                読み込み中…
+              </p>
+            )}
+            {loadError && !loadedMonths.has(currentMonthKey) && (
+              <p className="text-sm font-bold text-pink mb-4" role="alert">
+                イベントを読み込めませんでした。{' '}
+                <button
+                  type="button"
+                  className="underline"
+                  onClick={() => void loadMonth(currentMonthKey)}
+                >
+                  もう一度読み込む
+                </button>
+              </p>
+            )}
 
             <div className="grid grid-cols-7 gap-2 md:gap-4 w-full">
               {/* Days Header */}
