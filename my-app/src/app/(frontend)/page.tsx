@@ -14,6 +14,7 @@ import {
   addMonths,
   currentMonthKeyJst,
 } from '@/lib/event-range'
+import { findAllMembers, findAllSponsors } from '@/lib/people'
 
 // CMS の保存時に作り直す（src/hooks/revalidateFrontend.ts）。日付で変わる表示のため 1 日ごとにも作り直す
 export const revalidate = 86400
@@ -34,17 +35,8 @@ export default async function Page() {
     slug: 'siteContent' as any,
   })
 
-  const members = await payload.find({
-    collection: 'members',
-    sort: 'createdAt',
-    limit: 100,
-  })
-
-  const sponsors = await payload.find({
-    collection: 'sponsors',
-    sort: 'createdAt',
-    limit: 100,
-  })
+  const members = await findAllMembers()
+  const sponsors = await findAllSponsors()
 
   // 今月の前後だけ先に取り、範囲の外の月はカレンダーが移動時に取りに行く
   const thisMonth = currentMonthKeyJst()
@@ -66,8 +58,8 @@ export default async function Page() {
       <About
         aboutData={aboutData}
         freeschoolData={freeschoolData}
-        members={members.docs}
-        sponsors={sponsors.docs}
+        members={members}
+        sponsors={sponsors}
       />
       <Support />
       <Column />

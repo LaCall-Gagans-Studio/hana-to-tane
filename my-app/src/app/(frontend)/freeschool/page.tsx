@@ -11,6 +11,7 @@ import { Message } from './sections/message'
 import { Schedule } from './sections/schedule'
 import { Merit } from './sections/merit'
 import { Support } from './sections/support'
+import { findAllMembers } from '@/lib/people'
 
 import { Reports } from './sections/reports'
 import { ConsultationForm } from './sections/consultation-form'
@@ -49,11 +50,7 @@ export default async function FreeSchoolPage() {
     slug: 'freeschool',
   })
 
-  const membersData = await payload.find({
-    collection: 'members',
-    limit: 100,
-    sort: 'createdAt',
-  })
+  const members = await findAllMembers()
 
   // Fetch Activity Reports
   const reportsData = await payload.find({
@@ -77,7 +74,7 @@ export default async function FreeSchoolPage() {
       <Schedule data={freeschoolData.schedule} />
       <Price data={freeschoolData.price} />
       <Flow data={freeschoolData.flow} />
-      <AboutStaff members={membersData.docs} />
+      <AboutStaff members={members} />
       <Message data={freeschoolData.message} />
       <ProgressResults data={freeschoolData.progress} />
       <Voices data={freeschoolData.voices} />
