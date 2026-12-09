@@ -6,6 +6,7 @@ import { News } from './sections/news'
 import { Calendar } from './sections/calendar'
 import { CalendarImage } from './sections/calendar-image'
 import { USE_CALENDAR_IMAGE } from '@/lib/calendar-mode'
+import { toCalendarImageProps } from '@/lib/calendar-image-data'
 import { About } from './sections/about'
 import { Support } from './sections/support'
 import { Column } from './sections/column'
@@ -55,7 +56,7 @@ export default async function Page() {
       <Hero siteContent={siteContent} plantStats={plantStats} />
       <News />
       {USE_CALENDAR_IMAGE ? (
-        <CalendarImage images={freeschoolData.schedule?.calendarImages} />
+        <CalendarImage {...toCalendarImageProps(freeschoolData.schedule?.calendarImages)} />
       ) : (
         <Calendar
           events={events}

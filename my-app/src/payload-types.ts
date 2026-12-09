@@ -1106,11 +1106,14 @@ export interface Freeschool {
         }[]
       | null;
     /**
-     * サイトの「はなたねカレンダー」に表示する画像です。上から順に表示されます。画像は自動で WebP に変換されます。
+     * 「はなたねカレンダー」に表示する画像です。年月を選んで画像をアップロードしてください（行を追加→「対象月」を選ぶ）。トップページでは今月の画像が表示され、過去の月にも戻れます。同じ月は重複して登録できません。画像は自動で WebP に変換されます。
      */
     calendarImages?:
       | {
-          title?: string | null;
+          /**
+           * 年と月を選んでください（日付は何日でも構いません）。
+           */
+          month: string;
           image: number | Media;
           id?: string | null;
         }[]
@@ -1424,7 +1427,7 @@ export interface FreeschoolSelect<T extends boolean = true> {
         calendarImages?:
           | T
           | {
-              title?: T;
+              month?: T;
               image?: T;
               id?: T;
             };
