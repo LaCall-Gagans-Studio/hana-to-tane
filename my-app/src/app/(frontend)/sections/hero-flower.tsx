@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, useMemo, useCallback } from 'react'
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { motion, AnimatePresence, useAnimation } from 'framer-motion'
 import { Droplets, Ruler, ArrowRightLeft, X, Save, Check, RefreshCw } from 'lucide-react'
 import {
@@ -655,7 +655,12 @@ const getLocalYYYYMMDD = (dateInput?: string | Date | null) => {
   return `${year}-${month}-${day}`
 }
 
-export const HeroFlower = () => {
+const PLANT_CACHE_KEY = 'hana_plant_cache'
+
+type PlantStats = { totalHeight: number; maxUserHeight: number }
+
+// 表示だけなら DB を使わない。サーバーに触るのは、訪問者が操作したときだけ（bot や素通りの訪問で Neon の compute を起こさないため）
+export const HeroFlower = ({ initialStats }: { initialStats?: PlantStats }) => {
   // State
   const [plant, setPlant] = useState<PlantData>({
     id: 'init',
@@ -681,7 +686,9 @@ export const HeroFlower = () => {
   const [debugMode, setDebugMode] = useState(false)
   const [floatingTexts, setFloatingTexts] = useState<FloatingTextData[]>([])
   const [environment, setEnvironment] = useState<Environment>('day')
-  const [globalStats, setGlobalStats] = useState({ totalHeight: 0, maxUserHeight: 0 })
+  const [globalStats] = useState<PlantStats>(initialStats ?? { totalHeight: 0, maxUserHeight: 0 })
+  const serverLoadedRef = useRef(false)
+  const serverLoadingRef = useRef<Promise<PlantData | null> | null>(null)
 
   // Time of Day Logic
   useEffect(() => {
@@ -696,41 +703,46 @@ export const HeroFlower = () => {
     return () => clearInterval(interval)
   }, [])
 
-  // Load from Server (init)
+  // 前回の状態は端末に保存したものを表示する（DB は使わない）
   useEffect(() => {
-    const initPlant = async () => {
-      const savedId = localStorage.getItem('hana_transfer_id') || undefined
-      try {
-        const data = await getOrCreatePlant(savedId)
-        const mappedData = toPlantData(data)
-        setPlant(mappedData)
-        if (data.transferId) {
-          localStorage.setItem('hana_transfer_id', data.transferId as string)
-        }
-        if (savedId) {
+    try {
+      const raw = localStorage.getItem(PLANT_CACHE_KEY)
+      if (raw) {
+        const cached = JSON.parse(raw) as PlantData
+        if (cached && cached.id && cached.id !== 'init') {
+          setPlant(cached)
           addMessage('おかえりなさい！ データ を ロード しました！')
-        } else {
-          addMessage('あたらしい たね を うえました！')
         }
-      } catch (error) {
-        console.error('Failed to load plant:', error)
-        addMessage('データの読み込みに失敗しました。')
       }
+    } catch {
+      // 壊れたキャッシュは無視する
     }
-    initPlant()
   }, [])
 
-  // Global Stats（表示時に1回だけ取得。ポーリングすると Neon の compute が起きっぱなしになる）
-  useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        const stats = await getPlantStats()
-        setGlobalStats(stats)
-      } catch (error) {
-        console.error('Failed to fetch stats', error)
-      }
+  // サーバーの植物を読み込む（最初の操作のときに1回だけ）。なければ新しく作る
+  const ensureServerPlant = useCallback(async (): Promise<PlantData | null> => {
+    if (serverLoadedRef.current) return null
+    if (!serverLoadingRef.current) {
+      serverLoadingRef.current = (async () => {
+        const savedId = localStorage.getItem('hana_transfer_id') || undefined
+        try {
+          const data = await getOrCreatePlant(savedId)
+          const mapped = toPlantData(data)
+          setPlant(mapped)
+          serverLoadedRef.current = true
+          localStorage.setItem(PLANT_CACHE_KEY, JSON.stringify(mapped))
+          if (data.transferId) localStorage.setItem('hana_transfer_id', data.transferId as string)
+          if (!savedId) addMessage('あたらしい たね を うえました！')
+          return mapped
+        } catch (error) {
+          console.error('Failed to load plant:', error)
+          addMessage('データの読み込みに失敗しました。')
+          serverLoadingRef.current = null
+          return null
+        }
+      })()
     }
-    fetchStats()
+    return serverLoadingRef.current
   }, [])
 
   const addMessage = (msg: string) => {
@@ -739,17 +751,26 @@ export const HeroFlower = () => {
 
   const handleWater = async () => {
     if (isWatering) return
-    if (plant.id === 'init') return
+    setIsWatering(true)
+    let current = plant
+    if (!serverLoadedRef.current) {
+      const loaded = await ensureServerPlant()
+      if (!loaded) {
+        setIsWatering(false)
+        return
+      }
+      current = loaded
+    }
 
     const today = getLocalYYYYMMDD(new Date())
-    const lastWateredDate = plant.lastWatered ? getLocalYYYYMMDD(plant.lastWatered) : null
+    const lastWateredDate = current.lastWatered ? getLocalYYYYMMDD(current.lastWatered) : null
 
     if (!debugMode && lastWateredDate === today) {
       addMessage('きょうは もう みずを あげたよ！')
+      setIsWatering(false)
       return
     }
 
-    setIsWatering(true)
     addMessage('みずを あげた！')
 
     const newText: FloatingTextData = {
@@ -762,7 +783,7 @@ export const HeroFlower = () => {
 
     setTimeout(async () => {
       try {
-        const result = await waterPlant(plant.id)
+        const result = await waterPlant(current.id)
         if (!result.ok) {
           if (result.reason === 'already_watered') {
             addMessage('きょうは もう みずを あげたよ！')
@@ -772,7 +793,9 @@ export const HeroFlower = () => {
           return
         }
 
-        setPlant(toPlantData(result.plant))
+        const watered = toPlantData(result.plant)
+        setPlant(watered)
+        localStorage.setItem(PLANT_CACHE_KEY, JSON.stringify(watered))
 
         if (result.evolved) {
           const label = STATE_LABELS[result.plant.state] || result.plant.state
@@ -794,7 +817,7 @@ export const HeroFlower = () => {
   // Update Max Height on Server when visual height changes significantly
   const updateMaxHeightRef = useCallback(
     async (h: number) => {
-      if (h > plant.maxHeight && plant.id !== 'init') {
+      if (h > plant.maxHeight && plant.id !== 'init' && serverLoadedRef.current) {
         try {
           const updated = await recordMaxHeight(plant.id, h)
           if (updated) setPlant((prev) => ({ ...prev, maxHeight: updated.maxHeight || h }))
@@ -819,7 +842,6 @@ export const HeroFlower = () => {
 
   const handleTransfer = async () => {
     if (!transferIdInput) return
-    if (plant.id === 'init') return
 
     // Debug Commands
     if (transferIdInput === 'debug-godmode') {
@@ -837,7 +859,10 @@ export const HeroFlower = () => {
         addMessage('データが みつかりませんでした。')
         return
       }
-      setPlant(toPlantData(data))
+      const claimed = toPlantData(data)
+      setPlant(claimed)
+      serverLoadedRef.current = true
+      localStorage.setItem(PLANT_CACHE_KEY, JSON.stringify(claimed))
       localStorage.setItem('hana_transfer_id', data.transferId)
       addMessage('データを ひきつぎました！')
       setShowTransferModal(false)
@@ -853,13 +878,17 @@ export const HeroFlower = () => {
 
     addMessage('たねを かえています...')
     try {
-      const data = await resetPlant(plant.id)
+      if (!serverLoadedRef.current) await ensureServerPlant()
+      const current = serverLoadedRef.current ? plant : null
+      const data = await resetPlant(current?.id ?? plant.id)
       if (!data) {
         addMessage('エラーが はっせいしました。')
         return
       }
 
-      setPlant(toPlantData(data))
+      const renewed = toPlantData(data)
+      setPlant(renewed)
+      localStorage.setItem(PLANT_CACHE_KEY, JSON.stringify(renewed))
       addMessage('あたらしい たね に なりました！')
       setShowTransferModal(false)
     } catch (error) {
@@ -876,7 +905,11 @@ export const HeroFlower = () => {
   }
 
   return (
-    <div className="w-full max-w-4xl mx-auto flex flex-col gap-4">
+    <div
+      className="w-full max-w-4xl mx-auto flex flex-col gap-4"
+      onPointerDown={() => void ensureServerPlant()}
+      onFocus={() => void ensureServerPlant()}
+    >
       <motion.div className="bg-white border-4 border-slate-800 rounded-xl shadow-lg overflow-visible relative h-[500px] w-full perspective-1000">
         <div
           className="w-full h-full relative flex items-end justify-center overflow-visible p-8 transition-colors duration-1000"
