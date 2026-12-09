@@ -1,5 +1,4 @@
 import { GlobalConfig } from 'payload'
-import { monthKeyFromDate } from '../lib/calendar-image'
 
 export const Freeschool: GlobalConfig = {
   slug: 'freeschool',
@@ -334,44 +333,6 @@ export const Freeschool: GlobalConfig = {
                         },
                       },
                     },
-                  ],
-                },
-                {
-                  name: 'calendarImages',
-                  label: 'カレンダー画像（月ごと）',
-                  admin: {
-                    description:
-                      '「はなたねカレンダー」に表示する画像です。年月を選んで画像をアップロードしてください（行を追加→「対象月」を選ぶ）。トップページでは今月の画像が表示され、過去の月にも戻れます。同じ月は重複して登録できません。画像は自動で WebP に変換されます。',
-                  },
-                  type: 'array',
-                  validate: (value: unknown) => {
-                    const rows = Array.isArray(value) ? (value as { month?: string | null }[]) : []
-                    const seen = new Set<string>()
-                    for (const row of rows) {
-                      if (!row?.month) continue
-                      const key = monthKeyFromDate(row.month)
-                      if (seen.has(key)) {
-                        return `${key.replace('-', '年')}月が重複しています。同じ月は 1 枚だけ登録できます。`
-                      }
-                      seen.add(key)
-                    }
-                    return true
-                  },
-                  fields: [
-                    {
-                      name: 'month',
-                      label: '対象月',
-                      type: 'date',
-                      required: true,
-                      admin: {
-                        description: '年と月を選んでください（日付は何日でも構いません）。',
-                        date: {
-                          pickerAppearance: 'monthOnly',
-                          displayFormat: 'yyyy年M月',
-                        },
-                      },
-                    },
-                    { name: 'image', label: '画像', type: 'upload', relationTo: 'media', required: true },
                   ],
                 },
                 {

@@ -1,9 +1,9 @@
-import type { Freeschool } from '@/payload-types'
+import type { Calendar } from '@/payload-types'
 import { currentMonthKeyJst } from './event-range'
 import { monthKeyFromDate, pickInitialMonth, type CalendarImageItem } from './calendar-image'
 
 // CMS の登録内容を、カレンダー画像セクションに渡す形（月ごと 1 枚）に直す
-export function toCalendarImageProps(rows: NonNullable<Freeschool['schedule']>['calendarImages']) {
+export function toCalendarImageProps(rows: Calendar['images']) {
   const items: CalendarImageItem[] = []
   const seen = new Set<string>()
   for (const row of rows ?? []) {
