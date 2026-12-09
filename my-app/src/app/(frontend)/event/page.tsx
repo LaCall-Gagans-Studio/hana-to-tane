@@ -6,6 +6,7 @@ import Image from 'next/image'
 import { Calendar } from '../sections/calendar'
 import { CalendarImage } from '../sections/calendar-image'
 import { USE_CALENDAR_IMAGE } from '@/lib/calendar-mode'
+import { toCalendarImageProps } from '@/lib/calendar-image-data'
 import { getEventsInMonths } from '@/lib/events'
 import {
   INITIAL_MONTHS_AFTER,
@@ -61,7 +62,7 @@ export default async function EventPage() {
       {/* Note: The Calendar component already has section structure (border-y-4 etc). 
            We might want to ensure it connects well visually. */}
       {USE_CALENDAR_IMAGE ? (
-        <CalendarImage images={freeschoolData?.schedule?.calendarImages} />
+        <CalendarImage {...toCalendarImageProps(freeschoolData?.schedule?.calendarImages)} />
       ) : (
         <Calendar events={events} loadedFrom={loadedFrom} loadedTo={loadedTo} />
       )}

@@ -1,19 +1,53 @@
-import React from 'react'
+'use client'
+
+import React, { useEffect, useMemo, useState } from 'react'
 import Image from 'next/image'
-import type { Freeschool } from '@/payload-types'
+import { addMonths, currentMonthKeyJst } from '@/lib/event-range'
+import { pickInitialMonth, type CalendarImageItem } from '@/lib/calendar-image'
 
 type CalendarImageProps = {
-  images?: NonNullable<Freeschool['schedule']>['calendarImages']
+  items: CalendarImageItem[]
+  // 最初に表示する月（"YYYY-MM"）。サーバー側で決める
+  initialMonth: string
+  // 「今月」（"YYYY-MM"）。これより先の月へは、画像が登録されている月まで進める
+  currentMonth: string
 }
 
-// 他の用途で使っているカレンダー画像をそのまま見せるセクション。
-// 画像は CMS の「フリースクール → スケジュール → カレンダー画像」で登録する（上から順に表示）。
-export const CalendarImage = ({ images }: CalendarImageProps) => {
-  const items = (images ?? []).flatMap((item) =>
-    item.image && typeof item.image === 'object' && item.image.url
-      ? [{ id: item.id, title: item.title, media: item.image }]
-      : [],
-  )
+const formatMonth = (key: string) => {
+  const [y, m] = key.split('-')
+  return `${y}年${Number(m)}月`
+}
+
+// 登録した月ごとの画像を見せるセクション。画像は CMS の
+// 「フリースクール → スケジュール → カレンダー画像（月ごと）」で、年月を選んで登録する。
+export const CalendarImage = ({
+  items,
+  initialMonth,
+  currentMonth: serverCurrentMonth,
+}: CalendarImageProps) => {
+  const byMonth = useMemo(() => new Map(items.map((item) => [item.monthKey, item])), [items])
+  const [month, setMonth] = useState(initialMonth)
+  const [currentMonth, setCurrentMonth] = useState(serverCurrentMonth)
+
+  // ページは作り置きなので、開いた時点の「今月」に合わせ直す（月をまたいでも古い月が出ないように）
+  useEffect(() => {
+    const now = currentMonthKeyJst()
+    setCurrentMonth(now)
+    setMonth(
+      pickInitialMonth(
+        items.map((i) => i.monthKey),
+        new Date(),
+      ),
+    )
+  }, [items])
+
+  // 行ける範囲: 一番古い登録月 〜 max(一番新しい登録月, 今月)
+  const keys = items.map((i) => i.monthKey).sort()
+  const first = keys[0] ?? currentMonth
+  const last = keys.length > 0 && keys[keys.length - 1] > currentMonth ? keys[keys.length - 1] : currentMonth
+  const canPrev = month > first
+  const canNext = month < last
+  const item = byMonth.get(month)
 
   return (
     <section
@@ -30,30 +64,57 @@ export const CalendarImage = ({ images }: CalendarImageProps) => {
           </h2>
         </div>
 
-        {items.length > 0 ? (
-          <div className="flex flex-col gap-10 max-w-5xl mx-auto">
-            {items.map(({ id, title, media }, index) => (
-              <figure
-                key={id ?? media.id}
-                className="bg-surface p-3 md:p-6 rounded-3xl border-3 border-border shadow-[12px_12px_0px_0px_var(--color-text)]"
-              >
-                <Image
-                  src={media.url as string}
-                  alt={title ? `はなたねカレンダー ${title}` : media.alt || 'はなたねカレンダー'}
-                  width={media.width || 1920}
-                  height={media.height || 1080}
-                  sizes="(min-width: 1024px) 960px, 100vw"
-                  className="w-full h-auto rounded-xl"
-                  priority={index === 0}
-                />
-              </figure>
-            ))}
+        <div className="max-w-5xl mx-auto bg-surface p-3 md:p-6 rounded-3xl border-3 border-border shadow-[12px_12px_0px_0px_var(--color-text)] text-text">
+          <div className="flex items-center justify-between mb-4 border-b-3 border-border pb-3">
+            <button
+              type="button"
+              onClick={() => setMonth(addMonths(month, -1))}
+              disabled={!canPrev}
+              aria-label="前の月"
+              className="text-2xl font-black px-3 transition-transform enabled:hover:scale-125 disabled:opacity-20"
+            >
+              &lt;
+            </button>
+            <div className="text-center">
+              <h3 className="text-2xl md:text-4xl font-black tracking-tight">{formatMonth(month)}</h3>
+              {month !== currentMonth && (
+                <button
+                  type="button"
+                  onClick={() => setMonth(currentMonth)}
+                  className="mt-1 text-sm font-bold underline underline-offset-2"
+                >
+                  今月に戻る
+                </button>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => setMonth(addMonths(month, 1))}
+              disabled={!canNext}
+              aria-label="次の月"
+              className="text-2xl font-black px-3 transition-transform enabled:hover:scale-125 disabled:opacity-20"
+            >
+              &gt;
+            </button>
           </div>
-        ) : (
-          <p className="text-center text-xl font-bold text-text bg-surface max-w-xl mx-auto px-6 py-4 border-3 border-border shadow-hard">
-            カレンダーは準備中です。
-          </p>
-        )}
+
+          {item ? (
+            <Image
+              key={item.monthKey}
+              src={item.url}
+              alt={item.alt}
+              width={item.width}
+              height={item.height}
+              sizes="(min-width: 1024px) 960px, 100vw"
+              className="w-full h-auto rounded-xl"
+              priority
+            />
+          ) : (
+            <p className="text-center text-xl font-bold py-16">
+              この月のカレンダーは準備中です。
+            </p>
+          )}
+        </div>
       </div>
     </section>
   )
