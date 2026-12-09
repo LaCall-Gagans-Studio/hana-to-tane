@@ -23,6 +23,7 @@ import { Event } from './collections/Event'
 import { Reservations } from './collections/Reservations'
 import { Banner } from './collections/Banner'
 import { SiteContent } from './collections/SiteContent'
+import { Calendar } from './collections/Calendar'
 
 import { Gallery } from './collections/Gallery'
 import { withFrontendRevalidate, withGlobalFrontendRevalidate } from './hooks/revalidateFrontend'
@@ -50,7 +51,7 @@ export default buildConfig({
     withFrontendRevalidate(News),
     Reservations,
   ],
-  globals: [About, Freeschool, Banner, SiteContent].map(withGlobalFrontendRevalidate),
+  globals: [About, Freeschool, Banner, SiteContent, Calendar].map(withGlobalFrontendRevalidate),
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

@@ -108,12 +108,14 @@ export interface Config {
     freeschool: Freeschool;
     banner: Banner;
     siteContent: SiteContent;
+    calendar: Calendar;
   };
   globalsSelect: {
     about: AboutSelect<false> | AboutSelect<true>;
     freeschool: FreeschoolSelect<false> | FreeschoolSelect<true>;
     banner: BannerSelect<false> | BannerSelect<true>;
     siteContent: SiteContentSelect<false> | SiteContentSelect<true>;
+    calendar: CalendarSelect<false> | CalendarSelect<true>;
   };
   locale: null;
   widgets: {
@@ -144,7 +146,7 @@ export interface UserAuthOperations {
   };
 }
 /**
- * ※ 今後追加する画像は WebP（.webp）形式のみアップロードしてください。JPEG・PNG などは受け付けません。
+ * ※ JPEG・PNG・WebP をアップロードできます。保存時に自動で WebP に変換されます。
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
@@ -1105,19 +1107,6 @@ export interface Freeschool {
           id?: string | null;
         }[]
       | null;
-    /**
-     * 「はなたねカレンダー」に表示する画像です。年月を選んで画像をアップロードしてください（行を追加→「対象月」を選ぶ）。トップページでは今月の画像が表示され、過去の月にも戻れます。同じ月は重複して登録できません。画像は自動で WebP に変換されます。
-     */
-    calendarImages?:
-      | {
-          /**
-           * 年と月を選んでください（日付は何日でも構いません）。
-           */
-          month: string;
-          image: number | Media;
-          id?: string | null;
-        }[]
-      | null;
     scheduleItems?:
       | {
           time?: string | null;
@@ -1246,6 +1235,27 @@ export interface SiteContent {
     | {
         platform: 'instagram' | 'x' | 'facebook' | 'youtube' | 'other';
         url: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * サイトの「はなたねカレンダー」に表示する画像を、月ごとに登録します。行を追加して「対象月」と画像を選んでください。トップページでは今月の画像が表示され、過去の月にも戻れます。同じ月は重複して登録できません。画像は自動で WebP に変換されます。
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "calendar".
+ */
+export interface Calendar {
+  id: number;
+  images?:
+    | {
+        /**
+         * 年と月を選んでください（日付は何日でも構いません）。
+         */
+        month: string;
+        image: number | Media;
         id?: string | null;
       }[]
     | null;
@@ -1424,13 +1434,6 @@ export interface FreeschoolSelect<T extends boolean = true> {
               endDate?: T;
               id?: T;
             };
-        calendarImages?:
-          | T
-          | {
-              month?: T;
-              image?: T;
-              id?: T;
-            };
         scheduleItems?:
           | T
           | {
@@ -1546,6 +1549,22 @@ export interface SiteContentSelect<T extends boolean = true> {
     | {
         platform?: T;
         url?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "calendar_select".
+ */
+export interface CalendarSelect<T extends boolean = true> {
+  images?:
+    | T
+    | {
+        month?: T;
+        image?: T;
         id?: T;
       };
   updatedAt?: T;

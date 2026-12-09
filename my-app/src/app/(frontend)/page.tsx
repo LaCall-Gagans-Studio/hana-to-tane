@@ -39,6 +39,8 @@ export default async function Page() {
     slug: 'siteContent' as any,
   })
 
+  const calendarData = USE_CALENDAR_IMAGE ? await payload.findGlobal({ slug: 'calendar' }) : null
+
   const members = await findAllMembers()
   const sponsors = await findAllSponsors()
 
@@ -56,7 +58,7 @@ export default async function Page() {
       <Hero siteContent={siteContent} plantStats={plantStats} />
       <News />
       {USE_CALENDAR_IMAGE ? (
-        <CalendarImage {...toCalendarImageProps(freeschoolData.schedule?.calendarImages)} />
+        <CalendarImage {...toCalendarImageProps(calendarData?.images)} />
       ) : (
         <Calendar
           events={events}
