@@ -15,6 +15,7 @@ import {
   currentMonthKeyJst,
 } from '@/lib/event-range'
 import { findAllMembers, findAllSponsors } from '@/lib/people'
+import { getPlantStats } from './sections/plant-actions'
 
 // CMS の保存時に作り直す（src/hooks/revalidateFrontend.ts）。日付で変わる表示のため 1 日ごとにも作り直す
 export const revalidate = 86400
@@ -44,9 +45,12 @@ export default async function Page() {
   const loadedTo = addMonths(thisMonth, INITIAL_MONTHS_AFTER)
   const events = await getEventsInMonths(loadedFrom, loadedTo)
 
+  // 全員の合計・最大の高さはページと一緒に作る（訪問のたびに DB を読まない）
+  const plantStats = await getPlantStats()
+
   return (
     <div className="font-zenMaruGothic">
-      <Hero siteContent={siteContent} />
+      <Hero siteContent={siteContent} plantStats={plantStats} />
       <News />
       <Calendar
         events={events}

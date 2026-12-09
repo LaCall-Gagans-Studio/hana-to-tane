@@ -102,7 +102,13 @@ const MobileHeroImages = () => (
   </div>
 )
 
-export const Hero = ({ siteContent }: { siteContent?: any }) => {
+export const Hero = ({
+  siteContent,
+  plantStats,
+}: {
+  siteContent?: any
+  plantStats?: { totalHeight: number; maxUserHeight: number }
+}) => {
   const largeLinks =
     siteContent?.heroLargeLinks?.length > 0
       ? siteContent.heroLargeLinks
@@ -216,7 +222,7 @@ export const Hero = ({ siteContent }: { siteContent?: any }) => {
 
           {/* Right Side: Hero Flower Game */}
           <div className="flex-1 w-full max-w-2xl xl:max-w-none">
-            <HeroFlower />
+            <HeroFlower initialStats={plantStats} />
           </div>
         </div>
       </div>

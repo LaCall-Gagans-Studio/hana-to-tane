@@ -374,8 +374,8 @@ async function fetchPlantStats() {
   }
 }
 
-// 全訪問者の合計・最大値は 5 分キャッシュする（Neon の compute を起こし続けないため）
-const getCachedPlantStats = unstable_cache(fetchPlantStats, ['plant-stats'], { revalidate: 300 })
+// 全訪問者の合計・最大値は 6 時間キャッシュする（Neon の compute を起こし続けないため）
+const getCachedPlantStats = unstable_cache(fetchPlantStats, ['plant-stats'], { revalidate: 21600 })
 
 export async function getPlantStats() {
   return getCachedPlantStats()
