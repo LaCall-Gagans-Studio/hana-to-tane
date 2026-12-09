@@ -1236,6 +1236,16 @@ export interface SiteContent {
         id?: string | null;
       }[]
     | null;
+  /**
+   * サイトの「はなたねカレンダー」に表示する画像です。上から順に表示されます（新しい月を上にする場合は並べ替えてください）。
+   */
+  calendarImages?:
+    | {
+        title?: string | null;
+        image: number | Media;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1526,6 +1536,13 @@ export interface SiteContentSelect<T extends boolean = true> {
     | {
         platform?: T;
         url?: T;
+        id?: T;
+      };
+  calendarImages?:
+    | T
+    | {
+        title?: T;
+        image?: T;
         id?: T;
       };
   updatedAt?: T;
