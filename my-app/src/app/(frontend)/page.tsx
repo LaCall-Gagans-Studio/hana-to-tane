@@ -4,6 +4,8 @@ import configPromise from '@payload-config'
 import { Hero } from './sections/hero'
 import { News } from './sections/news'
 import { Calendar } from './sections/calendar'
+import { CalendarImage } from './sections/calendar-image'
+import { USE_CALENDAR_IMAGE } from '@/lib/calendar-mode'
 import { About } from './sections/about'
 import { Support } from './sections/support'
 import { Column } from './sections/column'
@@ -43,7 +45,7 @@ export default async function Page() {
   const thisMonth = currentMonthKeyJst()
   const loadedFrom = addMonths(thisMonth, -INITIAL_MONTHS_BEFORE)
   const loadedTo = addMonths(thisMonth, INITIAL_MONTHS_AFTER)
-  const events = await getEventsInMonths(loadedFrom, loadedTo)
+  const events = USE_CALENDAR_IMAGE ? [] : await getEventsInMonths(loadedFrom, loadedTo)
 
   // 全員の合計・最大の高さはページと一緒に作る（訪問のたびに DB を読まない）
   const plantStats = await getPlantStats()
@@ -52,13 +54,17 @@ export default async function Page() {
     <div className="font-zenMaruGothic">
       <Hero siteContent={siteContent} plantStats={plantStats} />
       <News />
-      <Calendar
-        events={events}
-        loadedFrom={loadedFrom}
-        loadedTo={loadedTo}
-        freeschoolActivityDays={freeschoolData.schedule?.activityDays}
-        freeschoolSpecialClosures={freeschoolData.schedule?.specialClosures}
-      />
+      {USE_CALENDAR_IMAGE ? (
+        <CalendarImage images={freeschoolData.schedule?.calendarImages} />
+      ) : (
+        <Calendar
+          events={events}
+          loadedFrom={loadedFrom}
+          loadedTo={loadedTo}
+          freeschoolActivityDays={freeschoolData.schedule?.activityDays}
+          freeschoolSpecialClosures={freeschoolData.schedule?.specialClosures}
+        />
+      )}
       <About
         aboutData={aboutData}
         freeschoolData={freeschoolData}

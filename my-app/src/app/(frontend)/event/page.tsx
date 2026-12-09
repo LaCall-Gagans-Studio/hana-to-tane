@@ -4,6 +4,8 @@ import configPromise from '@payload-config'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Calendar } from '../sections/calendar'
+import { CalendarImage } from '../sections/calendar-image'
+import { USE_CALENDAR_IMAGE } from '@/lib/calendar-mode'
 import { getEventsInMonths } from '@/lib/events'
 import {
   INITIAL_MONTHS_AFTER,
@@ -31,7 +33,8 @@ export default async function EventPage() {
   const thisMonth = currentMonthKeyJst()
   const loadedFrom = addMonths(thisMonth, -INITIAL_MONTHS_BEFORE)
   const loadedTo = addMonths(thisMonth, INITIAL_MONTHS_AFTER)
-  const events = await getEventsInMonths(loadedFrom, loadedTo)
+  const events = USE_CALENDAR_IMAGE ? [] : await getEventsInMonths(loadedFrom, loadedTo)
+  const freeschoolData = USE_CALENDAR_IMAGE ? await payload.findGlobal({ slug: 'freeschool' }) : null
 
   // Fetch 'event' category columns
   const reportColumns = await payload.find({
@@ -57,7 +60,11 @@ export default async function EventPage() {
       {/* Use the Calendar component */}
       {/* Note: The Calendar component already has section structure (border-y-4 etc). 
            We might want to ensure it connects well visually. */}
-      <Calendar events={events} loadedFrom={loadedFrom} loadedTo={loadedTo} />
+      {USE_CALENDAR_IMAGE ? (
+        <CalendarImage images={freeschoolData?.schedule?.calendarImages} />
+      ) : (
+        <Calendar events={events} loadedFrom={loadedFrom} loadedTo={loadedTo} />
+      )}
 
       {/* Event Reports Section */}
       <section id="event-reports" className="py-24 bg-surface relative">

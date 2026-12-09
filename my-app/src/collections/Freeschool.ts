@@ -336,6 +336,19 @@ export const Freeschool: GlobalConfig = {
                   ],
                 },
                 {
+                  name: 'calendarImages',
+                  label: 'カレンダー画像',
+                  admin: {
+                    description:
+                      'サイトの「はなたねカレンダー」に表示する画像です。上から順に表示されます。画像は自動で WebP に変換されます。',
+                  },
+                  type: 'array',
+                  fields: [
+                    { name: 'title', label: 'タイトル（例: 12月）', type: 'text' },
+                    { name: 'image', label: '画像', type: 'upload', relationTo: 'media', required: true },
+                  ],
+                },
+                {
                   name: 'scheduleItems',
                   label: 'スケジュール詳細 (黒板アイテム)',
                   type: 'array',

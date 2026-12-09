@@ -1105,6 +1105,16 @@ export interface Freeschool {
           id?: string | null;
         }[]
       | null;
+    /**
+     * サイトの「はなたねカレンダー」に表示する画像です。上から順に表示されます。画像は自動で WebP に変換されます。
+     */
+    calendarImages?:
+      | {
+          title?: string | null;
+          image: number | Media;
+          id?: string | null;
+        }[]
+      | null;
     scheduleItems?:
       | {
           time?: string | null;
@@ -1409,6 +1419,13 @@ export interface FreeschoolSelect<T extends boolean = true> {
               label?: T;
               startDate?: T;
               endDate?: T;
+              id?: T;
+            };
+        calendarImages?:
+          | T
+          | {
+              title?: T;
+              image?: T;
               id?: T;
             };
         scheduleItems?:
