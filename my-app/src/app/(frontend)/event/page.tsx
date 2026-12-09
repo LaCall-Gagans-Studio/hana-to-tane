@@ -34,9 +34,7 @@ export default async function EventPage() {
   const loadedFrom = addMonths(thisMonth, -INITIAL_MONTHS_BEFORE)
   const loadedTo = addMonths(thisMonth, INITIAL_MONTHS_AFTER)
   const events = USE_CALENDAR_IMAGE ? [] : await getEventsInMonths(loadedFrom, loadedTo)
-  const siteContent = USE_CALENDAR_IMAGE
-    ? await payload.findGlobal({ slug: 'siteContent' })
-    : null
+  const freeschoolData = USE_CALENDAR_IMAGE ? await payload.findGlobal({ slug: 'freeschool' }) : null
 
   // Fetch 'event' category columns
   const reportColumns = await payload.find({
@@ -63,7 +61,7 @@ export default async function EventPage() {
       {/* Note: The Calendar component already has section structure (border-y-4 etc). 
            We might want to ensure it connects well visually. */}
       {USE_CALENDAR_IMAGE ? (
-        <CalendarImage images={siteContent?.calendarImages} />
+        <CalendarImage images={freeschoolData?.schedule?.calendarImages} />
       ) : (
         <Calendar events={events} loadedFrom={loadedFrom} loadedTo={loadedTo} />
       )}

@@ -98,28 +98,5 @@ export const SiteContent: GlobalConfig = {
         },
       ],
     },
-    {
-      name: 'calendarImages',
-      label: 'カレンダー画像',
-      type: 'array',
-      admin: {
-        description:
-          'サイトの「はなたねカレンダー」に表示する画像です。上から順に表示されます（新しい月を上にする場合は並べ替えてください）。',
-      },
-      fields: [
-        {
-          name: 'title',
-          label: 'タイトル（例: 12月）',
-          type: 'text',
-        },
-        {
-          name: 'image',
-          label: '画像',
-          type: 'upload',
-          relationTo: 'media',
-          required: true,
-        },
-      ],
-    },
   ],
 }

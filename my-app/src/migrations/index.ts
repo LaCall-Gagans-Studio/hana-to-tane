@@ -1,7 +1,7 @@
 import * as migration_20251212_030408_add_transfer_id_to_plants from './20251212_030408_add_transfer_id_to_plants';
 import * as migration_20260417_152007 from './20260417_152007';
 import * as migration_20260702_120000_add_content_custom_field_type from './20260702_120000_add_content_custom_field_type';
-import * as migration_20261209_120000_add_site_content_calendar_images from './20261209_120000_add_site_content_calendar_images';
+import * as migration_20261209_120000_add_freeschool_schedule_calendar_images from './20261209_120000_add_freeschool_schedule_calendar_images';
 
 export const migrations = [
   {
@@ -20,8 +20,8 @@ export const migrations = [
     name: '20260702_120000_add_content_custom_field_type',
   },
   {
-    up: migration_20261209_120000_add_site_content_calendar_images.up,
-    down: migration_20261209_120000_add_site_content_calendar_images.down,
-    name: '20261209_120000_add_site_content_calendar_images',
+    up: migration_20261209_120000_add_freeschool_schedule_calendar_images.up,
+    down: migration_20261209_120000_add_freeschool_schedule_calendar_images.down,
+    name: '20261209_120000_add_freeschool_schedule_calendar_images',
   },
 ];

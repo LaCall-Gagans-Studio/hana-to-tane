@@ -8,7 +8,7 @@ export const Media: CollectionConfig = {
   admin: {
     group: '更新コンテンツ',
     description:
-      '※ 今後追加する画像は WebP（.webp）形式のみアップロードしてください。JPEG・PNG などは受け付けません。',
+      '※ JPEG・PNG・WebP をアップロードできます。保存時に自動で WebP に変換されます。',
   },
   labels: {
     singular: 'メディア',
@@ -22,17 +22,11 @@ export const Media: CollectionConfig = {
     },
   ],
   upload: {
-    mimeTypes: ['image/webp'],
-  },
-  hooks: {
-    beforeOperation: [
-      ({ operation, req }) => {
-        if (operation === 'create' && req.file && req.file.mimetype !== 'image/webp') {
-          throw new Error(
-            '画像は WebP（.webp）形式のみアップロードできます。他の形式で保存する場合は、事前に WebP へ変換してください。',
-          )
-        }
-      },
-    ],
+    // JPEG / PNG もアップロードでき、保存時に自動で WebP に変換される
+    mimeTypes: ['image/webp', 'image/jpeg', 'image/png'],
+    formatOptions: {
+      format: 'webp',
+      options: { quality: 85 },
+    },
   },
 }

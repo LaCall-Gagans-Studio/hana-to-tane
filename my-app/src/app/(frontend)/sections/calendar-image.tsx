@@ -1,13 +1,13 @@
 import React from 'react'
 import Image from 'next/image'
-import type { SiteContent } from '@/payload-types'
+import type { Freeschool } from '@/payload-types'
 
 type CalendarImageProps = {
-  images?: SiteContent['calendarImages']
+  images?: NonNullable<Freeschool['schedule']>['calendarImages']
 }
 
 // 他の用途で使っているカレンダー画像をそのまま見せるセクション。
-// 画像は CMS の「各種リンク等 → カレンダー画像」で登録する（上から順に表示）。
+// 画像は CMS の「フリースクール → スケジュール → カレンダー画像」で登録する（上から順に表示）。
 export const CalendarImage = ({ images }: CalendarImageProps) => {
   const items = (images ?? []).flatMap((item) =>
     item.image && typeof item.image === 'object' && item.image.url

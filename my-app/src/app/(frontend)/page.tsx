@@ -55,7 +55,7 @@ export default async function Page() {
       <Hero siteContent={siteContent} plantStats={plantStats} />
       <News />
       {USE_CALENDAR_IMAGE ? (
-        <CalendarImage images={siteContent.calendarImages} />
+        <CalendarImage images={freeschoolData.schedule?.calendarImages} />
       ) : (
         <Calendar
           events={events}
